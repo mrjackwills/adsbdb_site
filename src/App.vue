@@ -6,23 +6,31 @@
 
 <script lang="ts" setup>
 import { useHead } from '@vueuse/head'
-import { registerSW } from 'virtual:pwa-register'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { snackSuccess } from '@/services/snack'
 
-const { updateServiceWorker } = useRegisterSW()
+const service_interval = ref<ReturnType<typeof setInterval> | null>(null)
 
-function check_service () {
-	if ('serviceWorker' in navigator) {
-		registerSW({
-			onNeedRefresh () {
-				appUpdate()
-			},
-		})
+const { updateServiceWorker } = useRegisterSW({
+	onNeedRefresh () {
+		appUpdate()
+	},
+	onRegisteredSW (_swUrl, registration) {
+		if (!registration) {
+			return
+		}
+		service_interval.value = setInterval(() => {
+			registration.update()
+		}, 1000 * 60 * 60)
+	},
+})
+
+function clear_service_interval () {
+	if (service_interval.value !== null) {
+		clearInterval(service_interval.value)
+		service_interval.value = null
 	}
 }
-
-const service_interval = ref(0)
 
 const randomStore = randomModule()
 const onlineStore = onlineModule()
@@ -37,13 +45,18 @@ function make_init_requests () {
 	]).catch(() => {})
 }
 
-onMounted(async () => {
-	window.addEventListener('beforeinstallprompt', e => {
-		e.preventDefault()
-	})
-	check_service()
+function handle_before_install_prompt (event: Event) {
+	event.preventDefault()
+}
+
+onMounted(() => {
+	window.addEventListener('beforeinstallprompt', handle_before_install_prompt)
 	make_init_requests()
-	service_interval.value = setInterval(check_service, 1000 * 60 * 60)
+})
+
+onUnmounted(() => {
+	window.removeEventListener('beforeinstallprompt', handle_before_install_prompt)
+	clear_service_interval()
 })
 
 useHead({
