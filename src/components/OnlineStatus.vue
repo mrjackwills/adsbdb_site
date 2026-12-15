@@ -32,7 +32,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { env } from '@/services/env'
 import { secondsToText } from '@/services/text'
 
-const href = `${env.github_homepage}/adsbdb/issues`
+const href = `${env.github_homepage.replace(/\/+$/, '')}/adsbdb/issues`
 
 const status_section = ref(null as null | HTMLElement)
 
