@@ -2,7 +2,7 @@
   "name": "adsbdb_site",
   "private": true,
   "type": "module",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "scripts": {
     "dev": "vite",
     "serve": "vite",
@@ -45,5 +45,5 @@
     "vite": "^8.4.4",
     "vue-tsc": "^3.4.3"
   },
-  "buildDate": "Mon 12 2026 October 13:48:53 BST"
+  "buildDate": "Fri 18 2026 December 16:39:23 GMT"
 }
