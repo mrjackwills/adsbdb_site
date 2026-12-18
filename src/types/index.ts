@@ -125,7 +125,7 @@ export const ID_TABLES = {
 } as const
 
 export type CountEntry = {
-	icao: string
+	url: string
 	count: number
 }
 
